@@ -49,8 +49,10 @@ public class AlarmScheduler {
         Calendar when=nextWorkTime(time);
         Intent intent=new Intent(c,AlarmReceiver.class);
         intent.putExtra("id",id);intent.putExtra("time",time);intent.putExtra("label",label);
-        PendingIntent pi=PendingIntent.getBroadcast(c,id.hashCode(),intent,PendingIntent.FLAG_UPDATE_CURRENT);
-        if(Build.VERSION.SDK_INT>=23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when.getTimeInMillis(),pi);
+        PendingIntent pi=PendingIntent.getBroadcast(c,id.hashCode(),intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+        if(Build.VERSION.SDK_INT>=31 && !am.canScheduleExactAlarms()) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when.getTimeInMillis(),pi);
+        } else if(Build.VERSION.SDK_INT>=23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when.getTimeInMillis(),pi);
         else am.setExact(AlarmManager.RTC_WAKEUP,when.getTimeInMillis(),pi);
     }
     static void cancel(Context c,AlarmManager am,String id) {

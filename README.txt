@@ -3,12 +3,7 @@
 This is an Android Studio project wrapping the Team A calendar in a native Android app.
 
 ## Build an APK
-1. Install Android Studio on a computer.
-2. Open this `TeamA_Android_Project` folder in Android Studio.
-3. Allow Gradle sync and install any requested Android SDK platform (API 35).
-4. Select **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-5. Android Studio will create the APK under `app/build/outputs/apk/debug/app-debug.apk`.
-6. Transfer the APK to your OPPO phone and install it. If Android asks, allow installation from that source.
+The project targets Android API 36. Build a debug APK with `gradle assembleDebug`; it is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Alarm behaviour
 - Alarms are saved in the Team A calendar.

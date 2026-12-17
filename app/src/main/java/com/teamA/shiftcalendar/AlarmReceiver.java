@@ -9,7 +9,8 @@ public class AlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         String id=intent.getStringExtra("id"), time=intent.getStringExtra("time"), label=intent.getStringExtra("label");
         String message=(label==null||label.trim().isEmpty())?"Team A working-day alarm":label;
-        Notification.Builder b = new Notification.Builder(context);
+        Notification.Builder b = Build.VERSION.SDK_INT>=26 ?
+            new Notification.Builder(context,"team_a_alarms") : new Notification.Builder(context);
         b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Team A alarm")
             .setContentText(message).setAutoCancel(true).setCategory(Notification.CATEGORY_ALARM)
             .setPriority(Notification.PRIORITY_MAX).setVibrate(new long[]{0,400,180,500});
