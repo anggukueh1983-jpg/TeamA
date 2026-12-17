@@ -18,5 +18,5 @@ This is an Android Studio project wrapping the Team A calendar in a native Andro
 - These are native Team A alarms/notifications, not entries silently inserted into Google Clock. Android does not expose a supported API for silently creating arbitrary dated alarms in the Clock app. The app therefore provides its own background alarm scheduler.
 - OPPO battery optimisation can still restrict background execution. Set Team A battery usage to allow background activity / don't optimise.
 
-## Note
-This project is supplied as source code. A compiled APK is not included because this environment does not have the Android SDK/Gradle build toolchain installed.
+## Compiled APK
+A signed installable APK is included at `app/build/outputs/apk/debug/app-debug.apk`.
