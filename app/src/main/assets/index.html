@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08285f">
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <meta name="apple-mobile-web-app-title" content="Team A">
+ <link rel="manifest" href="manifest.webmanifest">
+ <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+ <link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Team A</title>
+<style>
+:root{
+  --ink:#183044;--muted:#637789;--line:#dce5eb;--paper:#f4f7f9;
+  --work:#ffe79a;--off:#e9edf0;--rest:#ccebd6;--holiday:#c62828;
+  --blue:#1769d2;--navy:#183b56;--white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,#183b56,#245b75);color:white;padding:22px clamp(14px,3vw,34px)}
+.header-inner{max-width:1500px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+h1{font-size:clamp(23px,3vw,32px);margin:0 0 6px}
+.brand{display:flex;align-items:center;gap:13px}.brand-logo{width:64px;height:64px;object-fit:cover;border-radius:15px;box-shadow:0 3px 12px #061a3340;flex:none}
+@media(max-width:480px){.brand-logo{width:52px;height:52px;border-radius:12px}}
+.subtitle{opacity:.85;font-size:14px}
+main{max-width:1500px;margin:20px auto;padding:0 clamp(12px,2vw,24px) 40px}
+.toolbar,.panel,.month,.summary-card{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #16384b0a}
+.toolbar{padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+button,select,input{font:inherit}
+button,.button{border:0;border-radius:9px;padding:10px 14px;background:var(--navy);color:white;cursor:pointer;font-weight:600}
+button.secondary{background:#eaf0f4;color:var(--ink);border:1px solid var(--line)}
+button:hover{filter:brightness(.96)}
+select,input{border:1px solid #cbd7df;border-radius:8px;padding:9px 10px;background:white;color:var(--ink)}
+.toolbar label{font-weight:700;font-size:13px;color:var(--muted)}
+#yearSelect{font-size:16px;font-weight:700;min-width:100px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 17px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:13px;color:#445b6b}
+.swatch{width:16px;height:16px;border:1px solid #cbd5dc;border-radius:4px;display:inline-block}
+.swatch.work{background:var(--work)}.swatch.off{background:var(--off)}.swatch.rest{background:var(--rest)}
+.swatch.holiday{background:white;border:2px solid var(--holiday)}.swatch.today{background:white;border:2px solid var(--blue)}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.summary-card{padding:15px}
+.summary-card .label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.summary-card .value{font-size:24px;font-weight:800;margin-top:5px}
+.summary-card .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.calendar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.month{padding:12px;min-width:0}
+.month h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.month h2 small{font-size:11px;font-weight:500;color:var(--muted)}
+.weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.weekdays span{text-align:center;font-size:10px;color:var(--muted);font-weight:700;padding:4px 0}
+.day{scroll-margin-top:18px;min-height:37px;border-radius:7px;border:1px solid transparent;background:#fff;position:relative;padding:4px 1px 3px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:2px;color:var(--ink);font-size:12px}
+.day.empty{visibility:hidden;cursor:default}
+.day.work{background:var(--work)}.day.off{background:var(--off)}.day.rest{background:var(--rest)}
+.day.holiday{box-shadow:inset 0 0 0 1.5px var(--holiday)}
+.day.today{outline:2px solid var(--blue);outline-offset:1px;z-index:1}
+.day.selected{box-shadow:inset 0 0 0 2px #183b56}
+.day .num{font-weight:700;line-height:14px}
+.day .holiday-mark{font-size:8px;line-height:9px;color:var(--holiday);font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day .status-dot{font-size:8px;color:#40596a;line-height:8px}
+.month-foot{font-size:11px;color:var(--muted);margin-top:9px;display:flex;justify-content:space-between}
+.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:16px}
+.panel{padding:17px}
+.panel h2{font-size:17px;margin:0 0 12px}
+.detail-date{font-size:22px;font-weight:800;margin-bottom:8px}
+.pill{display:inline-block;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;margin:0 5px 8px 0}
+.pill.work{background:var(--work)}.pill.off{background:var(--off)}.pill.rest{background:var(--rest)}
+.pill.holiday{background:#ffebee;color:var(--holiday)}
+.festival-box{margin:10px 0 12px;padding:12px;border:1px solid #f1b7bd;background:#fff7f7;border-radius:10px}
+.festival-title{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:800;color:#a51f2b;margin-bottom:5px}
+.festival-name{font-size:17px;font-weight:800;color:#9f1d29;line-height:1.35}
+.festival-source{font-size:11px;color:#79565a;margin-top:4px}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+.form-row{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
+.form-row input{min-width:0;flex:1}
+.form-row input[type=date]{flex:0 0 155px}
+.holiday-list{padding-left:18px;margin:8px 0;color:#526879;font-size:12px;max-height:125px;overflow:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.small{font-size:12px}
+footer{max-width:1500px;margin:auto;padding:0 20px 24px;color:var(--muted);font-size:11px}
+.day-popup-backdrop{position:fixed;inset:0;background:rgba(15,35,48,.28);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+.day-popup-backdrop.open{display:flex}
+.day-popup{width:min(340px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 55px #102b3c40;padding:18px;position:relative;animation:popupIn .16s ease-out}
+@keyframes popupIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.popup-close{position:absolute;right:10px;top:10px;width:32px;height:32px;padding:0;border-radius:50%;background:#edf2f5;color:var(--ink);font-size:20px;line-height:1}
+.popup-date{font-size:17px;font-weight:800;padding-right:32px;margin:2px 0 12px}
+.popup-festival{border:1px solid #f1b7bd;background:#fff7f7;border-radius:11px;padding:12px;margin:8px 0 10px}
+.popup-festival-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:#a51f2b;margin-bottom:5px}
+.popup-festival-name{font-size:19px;font-weight:800;line-height:1.3;color:#9f1d29;overflow-wrap:anywhere}
+.popup-source{font-size:11px;color:#79565a;margin-top:5px}
+.popup-no-festival{font-size:13px;color:var(--muted);padding:10px 0}
+.popup-shift{display:inline-block;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:800}
+.popup-shift.work{background:var(--work)}.popup-shift.off{background:var(--off)}.popup-shift.rest{background:var(--rest)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#183b56;color:white;padding:11px 16px;border-radius:10px;box-shadow:0 5px 25px #0003;display:none;z-index:40;font-size:13px}
+@media(max-width:1100px){.calendar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  .calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .summary{grid-template-columns:1fr 1fr}
+  .lower{grid-template-columns:1fr}
+  .month{padding:9px}
+  .month h2{font-size:13px;margin-bottom:7px}
+  .month h2 small{font-size:9px}
+  .weekdays,.days{gap:2px}
+  .weekdays span{font-size:10px;padding:3px 0}
+  .day{min-height:34px;font-size:11px;padding:4px 0 2px;gap:1px;border-radius:5px}
+  .day .num{line-height:13px}
+  .day .holiday-mark{font-size:7px;line-height:8px}
+  .month-foot{font-size:10px;margin-top:6px}
+}
+@media(max-width:480px){
+  .calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  main{padding-left:7px;padding-right:7px}
+  .month{padding:7px;border-radius:10px}
+  .month h2{font-size:12px}
+  .month h2 small{font-size:8px}
+  .weekdays,.days{gap:1px}
+  .weekdays span{font-size:9px;padding:3px 0}
+  .day{min-height:32px;font-size:10px;padding:3px 0 2px}
+  .day .num{line-height:12px}
+  .day .holiday-mark{font-size:6px;line-height:7px}
+  .summary{grid-template-columns:1fr 1fr}
+  .summary-card{padding:10px}
+  .summary-card .value{font-size:20px}
+  .toolbar{padding:9px;gap:7px}
+  .toolbar button{flex:1;padding:9px 7px;font-size:12px}
+}
+@media print{header{padding:12px;background:#183b56!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar,.lower,footer{display:none!important}main{margin:8px auto}.calendar-grid{grid-template-columns:repeat(3,1fr);gap:7px}.month{break-inside:avoid;box-shadow:none;padding:8px}.day{min-height:29px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.summary{display:none}}
+
+.alarm-panel{margin-top:16px}
+.alarm-list{list-style:none;padding:0;margin:12px 0 0}
+.alarm-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:7px 0;background:#f8fafb}
+.alarm-time{font-size:21px;font-weight:800;min-width:76px;font-variant-numeric:tabular-nums}
+.alarm-info{flex:1;min-width:0}
+.alarm-label{font-weight:700;overflow-wrap:anywhere}
+.alarm-state{font-size:11px;color:var(--muted)}
+.alarm-item button{padding:7px 10px}
+.alarm-form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.alarm-form input[type=time]{min-width:125px}
+.alarm-form input[type=text]{flex:1;min-width:130px}
+
+
+.alarm-overlay{position:fixed;inset:0;z-index:1200;background:rgba(10,20,30,.58);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.alarm-overlay[hidden]{display:none}
+.alarm-overlay .alarm-panel{width:min(560px,100%);max-height:85vh;overflow:auto;margin:0;background:var(--panel,#fff);box-shadow:0 18px 60px rgba(0,0,0,.28)}
+.alarm-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.alarm-heading h2{margin:0}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand"><img class="brand-logo" src="icons/icon-192.png" alt="Team A aviation calendar logo"><div><h1>Team A</h1><div class="subtitle">28-day rotating shift pattern · 1 July 2024 – 2030</div></div></div>
+    <button id="printBtn" class="secondary" type="button">Print calendar</button>
+  </div>
+</header>
+<main>
+  <section class="toolbar" aria-label="Calendar controls">
+    <label for="yearSelect">SELECT YEAR</label>
+    <select id="yearSelect" aria-label="Select calendar year"></select>
+    <button id="todayBtn" type="button">Go to Today</button>
+    <button id="alarmsBtn" class="secondary" type="button">⏰ Alarms</button>
+    <span style="flex:1"></span>
+    <button id="exportBtn" class="secondary" type="button">Export holidays</button>
+    <button id="importBtn" class="secondary" type="button">Import holidays</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+  </section>
+
+  <div class="legend" aria-label="Calendar colour legend">
+    <span class="legend-item"><i class="swatch work"></i> Working day</span>
+    <span class="legend-item"><i class="swatch off"></i> Off day</span>
+    <span class="legend-item"><i class="swatch rest"></i> Rest day</span>
+    <span class="legend-item"><i class="swatch holiday"></i> Singapore public holiday</span>
+    <span class="legend-item"><i class="swatch today"></i> Today</span>
+  </div>
+
+  <section class="summary" aria-label="Year summary">
+    <div class="summary-card"><div class="label">Working days this year</div><div class="value" id="yearWork">—</div><div class="hint">Based on the original rotation</div></div>
+    <div class="summary-card"><div class="label">Working days this month</div><div class="value" id="monthWork">—</div><div class="hint" id="monthLabel">Selected month</div></div>
+    <div class="summary-card"><div class="label">Next working day</div><div class="value" id="nextWork">—</div><div class="hint" id="nextWorkHint">Countdown</div></div>
+  </section>
+
+  <section id="calendar" class="calendar-grid" aria-label="12 month calendar"></section>
+
+  <section class="lower">
+    <div class="panel" id="datePanel">
+      <h2>Date details</h2>
+      <div class="detail-date" id="detailDate">Select a date</div>
+      <div id="detailPills"></div>
+      <div id="festivalBox" class="festival-box" hidden><div class="festival-title">Festival / holiday name</div><div id="festivalName" class="festival-name"></div><div id="festivalSource" class="festival-source"></div></div>
+      <div class="note" id="detailText">Tap any date in the calendar to view its shift status and any public holiday.</div>
+    </div>
+    <div class="panel">
+      <h2>Manage public holidays</h2>
+      <div class="note">Add a holiday for any date. Your additions are saved on this device and do not change the shift rotation.</div>
+      <div class="form-row">
+        <input id="holidayDate" type="date" aria-label="Holiday date">
+        <input id="holidayName" type="text" maxlength="70" placeholder="Holiday name" aria-label="Holiday name">
+        <button id="addHolidayBtn" type="button">Add</button>
+      </div>
+      <div class="actions">
+        <button id="exportBtn2" class="secondary" type="button">Export holiday data</button>
+        <button id="importBtn2" class="secondary" type="button">Import holiday data</button>
+      </div>
+      <ul class="holiday-list" id="holidayList"></ul>
+      <div class="note small">Built-in MOM holiday dates are included for 2024–2027. No dates are pre-filled for 2028–2030 because they have not yet been officially announced in the source data used for this calendar.</div>
+    </div>
+  </section>
+
+  <div id="alarmOverlay" class="alarm-overlay" hidden>
+   <section class="panel alarm-panel" role="dialog" aria-modal="true" aria-label="Working day alarms">
+    <div class="alarm-heading"><h2>Working-day alarms</h2><button id="closeAlarmBtn" type="button" class="secondary" aria-label="Close alarms">✕</button></div>
+    <div class="note">Create one or several alarms. In the Android app, alarms are scheduled by the phone and ring only on dates marked WORKING DAY by your Team A shift rotation, even when the app is closed. In a browser, keep the page open for alerts.</div>
+    <div class="alarm-form">
+      <input id="alarmTime" type="time" aria-label="Alarm time" required>
+      <input id="alarmLabel" type="text" maxlength="40" placeholder="Alarm name (optional)" aria-label="Alarm name">
+      <button id="addAlarmBtn" type="button">Add alarm</button>
+    </div>
+    <ul class="alarm-list" id="alarmList"></ul>
+    <div class="note small" id="alarmPermissionNote">Allow notifications when prompted so alarms can show an Android notification.</div>
+   </section>
+  </div>
+</main>
+<footer>
+  Shift rule: 4 work · 5 off · 5 work · 4 off · 5 work · 5 off (28 days). Public holidays are visual markers only and never alter the rotation. Holiday data and manual entries are stored locally in this browser.
+</footer>
+<div class="day-popup-backdrop" id="dayPopupBackdrop" role="presentation">
+  <section class="day-popup" role="dialog" aria-modal="true" aria-labelledby="popupDate">
+    <button class="popup-close" id="popupClose" type="button" aria-label="Close">×</button>
+    <div class="popup-date" id="popupDate"></div>
+    <div id="popupShift"></div>
+    <div class="popup-festival" id="popupFestival" hidden>
+      <div class="popup-festival-label">Festival / holiday</div>
+      <div class="popup-festival-name" id="popupFestivalName"></div>
+      <div class="popup-source" id="popupFestivalSource"></div>
+    </div>
+    <div class="popup-no-festival" id="popupNoFestival" hidden>No festival or holiday has been entered for this date.</div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+const START = new Date(2024, 6, 1);
+const PATTERN = [
+  ...Array(4).fill("work"), ...Array(5).fill("off"),
+  ...Array(5).fill("work"), ...Array(4).fill("off"),
+  ...Array(5).fill("work"), ...Array(5).fill("off")
+];
+// Rest days: first off day after the 4-day work block; last off day before
+// the 4-day block; and last off day before each 5-day work block.
+const REST_INDEXES = new Set([4, 8, 17]);
+
+const officialHolidays = [
+ ["2024-01-01","New Year's Day"],["2024-02-10","Chinese New Year"],["2024-02-11","Chinese New Year (Day 2)"],["2024-02-12","Chinese New Year (in lieu)"],["2024-03-29","Good Friday"],["2024-04-10","Hari Raya Puasa"],["2024-05-01","Labour Day"],["2024-05-22","Vesak Day"],["2024-06-17","Hari Raya Haji"],["2024-08-09","National Day"],["2024-10-31","Deepavali"],["2024-12-25","Christmas Day"],
+ ["2025-01-01","New Year's Day"],["2025-01-29","Chinese New Year"],["2025-01-30","Chinese New Year (Day 2)"],["2025-03-31","Hari Raya Puasa"],["2025-04-18","Good Friday"],["2025-05-01","Labour Day"],["2025-05-03","Polling Day"],["2025-05-12","Vesak Day"],["2025-06-07","Hari Raya Haji"],["2025-08-09","National Day"],["2025-10-20","Deepavali"],["2025-12-25","Christmas Day"],
+ ["2026-01-01","New Year's Day"],["2026-02-17","Chinese New Year"],["2026-02-18","Chinese New Year (Day 2)"],["2026-03-21","Hari Raya Puasa"],["2026-04-03","Good Friday"],["2026-05-01","Labour Day"],["2026-05-27","Hari Raya Haji"],["2026-05-31","Vesak Day"],["2026-06-01","Vesak Day (in lieu)"],["2026-08-09","National Day"],["2026-08-10","National Day (in lieu)"],["2026-11-08","Deepavali"],["2026-11-09","Deepavali (in lieu)"],["2026-12-25","Christmas Day"],
+ ["2027-01-01","New Year's Day"],["2027-02-06","Chinese New Year"],["2027-02-07","Chinese New Year (Day 2)"],["2027-02-08","Chinese New Year (in lieu)"],["2027-03-10","Hari Raya Puasa"],["2027-03-26","Good Friday"],["2027-05-01","Labour Day"],["2027-05-17","Hari Raya Haji"],["2027-05-20","Vesak Day"],["2027-08-09","National Day"],["2027-10-28","Deepavali"],["2027-12-25","Christmas Day"]
+].map(([date,name])=>({date,name,source:"MOM"}));
+
+const STORAGE_KEY = "teamA_shift_calendar_manual_holidays_v1";
+let manualHolidays = loadManual();
+let selectedDate = toISO(new Date());
+let selectedYear = new Date().getFullYear();
+
+function loadManual(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+    return Array.isArray(parsed)?parsed.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&typeof x.name==="string"):[];
+  }catch(e){return [];}
+}
+function saveManual(){localStorage.setItem(STORAGE_KEY,JSON.stringify(manualHolidays));}
+function toISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function fromISO(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function dayDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
+function shiftInfo(date){
+  const idx=((dayDiff(START,date)%28)+28)%28;
+  const base=PATTERN[idx];
+  const rest=base==="off"&&REST_INDEXES.has(idx);
+  return {status:base==="work"?"work":rest?"rest":"off",index:idx};
+}
+function allHolidays(){return [...officialHolidays,...manualHolidays];}
+function holidayFor(iso){return allHolidays().filter(h=>h.date===iso);}
+function fmt(d,opts={day:"numeric",month:"long",year:"numeric"}){return d.toLocaleDateString("en-SG",opts);}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",2800);}
+function monthWorkingDays(year,month){
+  const total=new Date(year,month+1,0).getDate();let count=0;
+  for(let n=1;n<=total;n++)if(shiftInfo(new Date(year,month,n)).status==="work")count++;
+  return count;
+}
+function yearWorkingDays(year){let n=0;for(let m=0;m<12;m++)n+=monthWorkingDays(year,m);return n;}
+function nextWorkingDate(from){
+  let d=new Date(from.getFullYear(),from.getMonth(),from.getDate());
+  for(let i=0;i<29;i++){if(shiftInfo(d).status==="work")return d;d=addDays(d,1);}
+  return d;
+}
+function render(){
+  const year=selectedYear;
+  document.getElementById("yearWork").textContent=yearWorkingDays(year);
+  const now=new Date();
+  document.getElementById("monthWork").textContent=monthWorkingDays(now.getFullYear(),now.getMonth());
+  document.getElementById("monthLabel").textContent=now.toLocaleDateString("en-SG",{month:"long",year:"numeric"});
+  const next=nextWorkingDate(now);
+  const delta=dayDiff(new Date(now.getFullYear(),now.getMonth(),now.getDate()),next);
+  document.getElementById("nextWork").textContent=delta===0?"Today":fmt(next,{day:"numeric",month:"short"});
+  document.getElementById("nextWorkHint").textContent=delta===0?"You are scheduled to work today":`In ${delta} day${delta===1?"":"s"} · ${fmt(next,{weekday:"long"})}`;
+
+  const root=document.getElementById("calendar");root.innerHTML="";
+  for(let m=0;m<12;m++){
+    const first=new Date(year,m,1),days=new Date(year,m+1,0).getDate();
+    const card=document.createElement("article");card.className="month";
+    const title=document.createElement("h2");
+    const monthName=first.toLocaleDateString("en-SG",{month:"long"});
+    title.innerHTML=`<span>${monthName}</span><small>${monthWorkingDays(year,m)} work days</small>`;
+    card.appendChild(title);
+    const weekdays=document.createElement("div");weekdays.className="weekdays";
+    ["S","M","T","W","T","F","S"].forEach(x=>{const s=document.createElement("span");s.textContent=x;weekdays.appendChild(s);});
+    card.appendChild(weekdays);
+    const grid=document.createElement("div");grid.className="days";
+    for(let i=0;i<first.getDay();i++){const e=document.createElement("div");e.className="day empty";grid.appendChild(e);}
+    for(let n=1;n<=days;n++){
+      const date=new Date(year,m,n),iso=toISO(date),info=shiftInfo(date),hols=holidayFor(iso);
+      const b=document.createElement("button");b.type="button";b.dataset.date=iso;b.className=`day ${info.status}`;
+      if(hols.length)b.classList.add("holiday");
+      if(iso===toISO(now))b.classList.add("today");
+      if(iso===selectedDate)b.classList.add("selected");
+      b.setAttribute("aria-label",`${fmt(date)}: ${info.status}${hols.length?", "+hols.map(h=>h.name).join(", "):""}`);
+      const num=document.createElement("span");num.className="num";num.textContent=n;b.appendChild(num);
+      if(hols.length){const mark=document.createElement("span");mark.className="holiday-mark";mark.textContent="HOL";mark.title=hols.map(h=>h.name).join(", ");b.appendChild(mark);}
+      b.addEventListener("click",()=>{
+        const popup=document.getElementById("dayPopupBackdrop");
+        const popupWasOpen=popup.classList.contains("open");
+        const dateChanged=selectedDate!==iso;
+        selectedDate=iso;
+        render();
+        showDetails(iso);
+        if(popupWasOpen && dateChanged){
+          closeDayPopup();
+        }else{
+          showDayPopup(iso);
+        }
+      });
+      grid.appendChild(b);
+    }
+    while(grid.children.length<42){const e=document.createElement("div");e.className="day empty";grid.appendChild(e);}
+    card.appendChild(grid);
+    const foot=document.createElement("div");foot.className="month-foot";
+    foot.innerHTML=`<span>${year}</span><span>${days} days</span>`;card.appendChild(foot);
+    root.appendChild(card);
+  }
+  renderHolidayList();
+  if(selectedDate)showDetails(selectedDate);
+}
+function showDetails(iso){
+  const d=fromISO(iso),info=shiftInfo(d),hols=holidayFor(iso);
+  document.getElementById("detailDate").textContent=fmt(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const pills=document.getElementById("detailPills");pills.innerHTML="";
+  const p=document.createElement("span");p.className=`pill ${info.status}`;p.textContent=info.status==="work"?"WORKING DAY":info.status==="rest"?"REST DAY":"OFF DAY";pills.appendChild(p);
+  hols.forEach(h=>{const hp=document.createElement("span");hp.className="pill holiday";hp.textContent="PUBLIC HOLIDAY";pills.appendChild(hp);});
+  const festivalBox=document.getElementById("festivalBox");
+  const festivalName=document.getElementById("festivalName");
+  const festivalSource=document.getElementById("festivalSource");
+  if(hols.length){
+    festivalBox.hidden=false;
+    festivalName.textContent=hols.map(h=>h.name).join(" · ");
+    festivalSource.textContent=hols.map(h=>h.source==="MOM"?"Singapore MOM public holiday": "Manually added holiday").join(" · ");
+  }else{
+    festivalBox.hidden=true;festivalName.textContent="";festivalSource.textContent="";
+  }
+  document.getElementById("detailText").textContent=hols.length?`Shift status remains ${info.status.toUpperCase()}. The holiday name is shown above. Public holidays do not change the repeating shift pattern.`:`This is a scheduled ${info.status} day. Shift cycle day ${info.index+1} of 28. To add a festival, use the date and name fields in Manage public holidays.`;
+  document.getElementById("holidayDate").value=iso;
+}
+function showDayPopup(iso){
+  const d=fromISO(iso),info=shiftInfo(d),hols=holidayFor(iso);
+  document.getElementById("popupDate").textContent=fmt(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const shift=document.getElementById("popupShift");
+  shift.innerHTML="";
+  const pill=document.createElement("span");pill.className=`popup-shift ${info.status}`;
+  pill.textContent=info.status==="work"?"WORKING DAY":info.status==="rest"?"REST DAY":"OFF DAY";shift.appendChild(pill);
+  const box=document.getElementById("popupFestival"),none=document.getElementById("popupNoFestival");
+  if(hols.length){
+    box.hidden=false;none.hidden=true;
+    document.getElementById("popupFestivalName").textContent=hols.map(h=>h.name).join(" · ");
+    document.getElementById("popupFestivalSource").textContent=hols.map(h=>h.source==="MOM"?"Singapore MOM public holiday":"Manually added holiday").join(" · ");
+  }else{box.hidden=true;none.hidden=false;}
+  document.getElementById("dayPopupBackdrop").classList.add("open");
+  document.getElementById("popupClose").focus();
+}
+function closeDayPopup(){document.getElementById("dayPopupBackdrop").classList.remove("open");}
+
+// Allow the festival window to be dismissed with a swipe/drag gesture.
+function enablePopupSwipeToClose(){
+  const popup=document.querySelector(".day-popup");
+  let startX=0,startY=0,tracking=false;
+  popup.addEventListener("touchstart",e=>{
+    if(!e.touches || !e.touches.length)return;
+    startX=e.touches[0].clientX;
+    startY=e.touches[0].clientY;
+    tracking=true;
+  },{passive:true});
+  popup.addEventListener("touchend",e=>{
+    if(!tracking || !e.changedTouches || !e.changedTouches.length)return;
+    const dx=e.changedTouches[0].clientX-startX;
+    const dy=e.changedTouches[0].clientY-startY;
+    tracking=false;
+    if(Math.abs(dx)>65 || Math.abs(dy)>65)closeDayPopup();
+  },{passive:true});
+  popup.addEventListener("touchcancel",()=>{tracking=false;},{passive:true});
+}
+
+
+const ALARM_STORAGE_KEY = "teamA_daily_alarms_v1";
+let alarms = loadAlarms();
+let lastAlarmMinute = "";
+function loadAlarms(){
+  try{
+    const value=JSON.parse(localStorage.getItem(ALARM_STORAGE_KEY)||"[]");
+    return Array.isArray(value)?value.filter(a=>a&&typeof a.id==="string"&&/^\d{2}:\d{2}$/.test(a.time)): [];
+  }catch(e){return [];}
+}
+function saveAlarms(){localStorage.setItem(ALARM_STORAGE_KEY,JSON.stringify(alarms));}
+function syncNativeAlarms(){try{if(window.AndroidAlarm&&AndroidAlarm.syncAlarms)AndroidAlarm.syncAlarms(JSON.stringify(alarms));}catch(e){console.log("Native alarm sync unavailable",e);}}
+function renderAlarms(){
+  const list=document.getElementById("alarmList");list.innerHTML="";
+  if(!alarms.length){
+    const li=document.createElement("li");li.className="note";li.textContent="No alarms yet. Add an alarm time above.";list.appendChild(li);return;
+  }
+  alarms.sort((a,b)=>a.time.localeCompare(b.time));
+  alarms.forEach(a=>{
+    const li=document.createElement("li");li.className="alarm-item";
+    const time=document.createElement("div");time.className="alarm-time";time.textContent=a.time;li.appendChild(time);
+    const info=document.createElement("div");info.className="alarm-info";
+    const label=document.createElement("div");label.className="alarm-label";label.textContent=a.label||"Daily alarm";
+    const state=document.createElement("div");state.className="alarm-state";state.textContent="Rings on working days only";
+    info.append(label,state);li.appendChild(info);
+    const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="Delete";del.setAttribute("aria-label","Delete alarm "+a.time);
+    del.addEventListener("click",()=>{alarms=alarms.filter(x=>x.id!==a.id);saveAlarms();syncNativeAlarms();renderAlarms();toast("Alarm deleted.");});
+    li.appendChild(del);list.appendChild(li);
+  });
+}
+async function addAlarm(){
+  const time=document.getElementById("alarmTime").value;
+  const label=document.getElementById("alarmLabel").value.trim();
+  if(!time){toast("Please select an alarm time.");return;}
+  if(alarms.some(a=>a.time===time)){toast("An alarm already exists at that time.");return;}
+  if("Notification" in window && Notification.permission==="default"){
+    try{await Notification.requestPermission();}catch(e){}
+  }
+  alarms.push({id:String(Date.now())+Math.random().toString(16).slice(2),time,label});
+  saveAlarms();syncNativeAlarms();renderAlarms();
+  document.getElementById("alarmLabel").value="";
+  toast("Working-day alarm saved.");
+}
+function fireAlarm(alarm){
+  const message=alarm.label||"Your Team A daily alarm";
+  try{if("Notification" in window && Notification.permission==="granted"){
+    if("serviceWorker" in navigator && navigator.serviceWorker.controller){
+      navigator.serviceWorker.ready.then(reg=>reg.showNotification("Team A alarm",{body:message,tag:"teamA-"+alarm.id, renotify:true, vibrate:[300,150,300]})).catch(()=>new Notification("Team A alarm",{body:message}));
+    }else new Notification("Team A alarm",{body:message});
+  }}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([400,180,400,180,700]);}catch(e){}
+  const toastEl=document.getElementById("toast");toastEl.textContent="⏰ "+message;toastEl.style.display="block";
+  setTimeout(()=>{toastEl.style.display="none";},12000);
+  try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(Ctx){const ctx=new Ctx();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.value=.18;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+1.8);osc.onended=()=>ctx.close();}
+  }catch(e){}
+}
+function checkAlarms(){
+  const now=new Date(),hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0");
+  const minute=toISO(now)+" "+hh+":"+mm;
+  if(minute===lastAlarmMinute)return;
+  lastAlarmMinute=minute;
+  const isWorkingDay = shiftInfo(now).status === "work";
+  if(!isWorkingDay)return;
+  alarms.forEach(a=>{if(a.time===hh+":"+mm)fireAlarm(a);});
+}
+
+function renderHolidayList(){
+  const list=document.getElementById("holidayList");list.innerHTML="";
+  const yr=selectedYear;
+  const items=allHolidays().filter(h=>Number(h.date.slice(0,4))===yr).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!items.length){const li=document.createElement("li");li.textContent=`No published or saved holidays for ${yr}.`;list.appendChild(li);return;}
+  items.forEach(h=>{
+    const li=document.createElement("li");
+    li.textContent=`${fmt(fromISO(h.date),{day:"numeric",month:"short"})} — ${h.name}${h.source==="MOM"?" (MOM)":""}`;
+    if(h.source!=="MOM"){const del=document.createElement("button");del.textContent="×";del.className="secondary";del.style.cssText="padding:2px 7px;margin-left:6px";del.title="Delete holiday";del.addEventListener("click",()=>{manualHolidays=manualHolidays.filter(x=>!(x.date===h.date&&x.name===h.name));saveManual();render();toast("Holiday removed");});li.appendChild(del);}
+    list.appendChild(li);
+  });
+}
+function addHoliday(){
+  const date=document.getElementById("holidayDate").value,name=document.getElementById("holidayName").value.trim();
+  if(!date||!name){toast("Enter both a date and holiday name.");return;}
+  if(manualHolidays.some(h=>h.date===date&&h.name.toLowerCase()===name.toLowerCase())){toast("That holiday is already saved.");return;}
+  manualHolidays.push({date,name,source:"User"});saveManual();selectedYear=Number(date.slice(0,4));
+  document.getElementById("yearSelect").value=String(selectedYear);
+  document.getElementById("holidayName").value="";selectedDate=date;render();showDayPopup(date);toast("Holiday saved on this device.");
+}
+function exportHolidays(){
+  const data={app:"My Shift Calendar - Team A",version:1,exportedAt:new Date().toISOString(),manualHolidays};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Team-A-holidays.json";a.click();URL.revokeObjectURL(url);
+  toast("Holiday data exported.");
+}
+function importHolidays(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(reader.result),items=Array.isArray(parsed)?parsed:parsed.manualHolidays;
+      if(!Array.isArray(items))throw new Error("Invalid format");
+      const valid=items.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&typeof x.name==="string"&&x.name.trim());
+      if(!valid.length&&items.length)throw new Error("No valid holiday records");
+      const map=new Map(manualHolidays.map(h=>[h.date+"|"+h.name.toLowerCase(),h]));
+      valid.forEach(h=>map.set(h.date+"|"+h.name.trim().toLowerCase(),{date:h.date,name:h.name.trim(),source:"User"}));
+      manualHolidays=[...map.values()];saveManual();render();toast(`${valid.length} holiday record(s) imported.`);
+    }catch(e){toast("Could not import: please choose a valid Team A holiday JSON file.");}
+    document.getElementById("importFile").value="";
+  };
+  reader.readAsText(file);
+}
+function goToday(){
+  const today=new Date();selectedYear=today.getFullYear();selectedDate=toISO(today);
+  document.getElementById("yearSelect").value=String(selectedYear);render();
+  document.getElementById("datePanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function init(){
+  const select=document.getElementById("yearSelect");
+  for(let y=2024;y<=2030;y++){const o=document.createElement("option");o.value=y;o.textContent=y;select.appendChild(o);}
+  const today=new Date();selectedYear=Math.min(2030,Math.max(2024,today.getFullYear()));
+  selectedDate=toISO(today);select.value=String(selectedYear);
+  select.addEventListener("change",()=>{selectedYear=Number(select.value);selectedDate=`${selectedYear}-01-01`;render();});
+  document.getElementById("todayBtn").addEventListener("click",goToday);
+  document.getElementById("printBtn").addEventListener("click",()=>window.print());
+  document.getElementById("popupClose").addEventListener("click",closeDayPopup);
+  document.getElementById("dayPopupBackdrop").addEventListener("click",e=>{if(e.target.id==="dayPopupBackdrop")closeDayPopup();});
+  enablePopupSwipeToClose();
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDayPopup();});
+  document.getElementById("addHolidayBtn").addEventListener("click",addHoliday);
+  document.getElementById("addAlarmBtn").addEventListener("click",addAlarm);
+  renderAlarms();
+  syncNativeAlarms();
+  if(!(window.AndroidAlarm&&AndroidAlarm.syncAlarms)){checkAlarms();setInterval(checkAlarms,10000);}
+  document.getElementById("exportBtn").addEventListener("click",exportHolidays);
+  document.getElementById("exportBtn2").addEventListener("click",exportHolidays);
+  const importClick=()=>document.getElementById("importFile").click();
+  document.getElementById("importBtn").addEventListener("click",importClick);
+  document.getElementById("importBtn2").addEventListener("click",importClick);
+  document.getElementById("importFile").addEventListener("change",e=>{if(e.target.files[0])importHolidays(e.target.files[0]);});
+  const alarmOverlay=document.getElementById("alarmOverlay");
+  document.getElementById("alarmsBtn").addEventListener("click",()=>{
+    alarmOverlay.hidden=false;
+    document.getElementById("alarmTime").focus({preventScroll:true});
+  });
+  document.getElementById("closeAlarmBtn").addEventListener("click",()=>{alarmOverlay.hidden=true;});
+  alarmOverlay.addEventListener("click",e=>{if(e.target===alarmOverlay)alarmOverlay.hidden=true;});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!alarmOverlay.hidden)alarmOverlay.hidden=true;});
+  render();
+  // On startup, bring today's calendar cell into view on phones and desktop.
+  requestAnimationFrame(()=>{
+    const todayCell=document.querySelector(`.day[data-date="${toISO(today)}"]`);
+    if(todayCell) todayCell.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});
+  });
+}
+init();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
