@@ -2,6 +2,7 @@ package com.teamA.shiftcalendar;
 
 import android.app.*;
 import android.content.*;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
